@@ -1,0 +1,26 @@
+{
+  "comment": "allow runs at once, ask shows an Allow Once dialog on this Mac, deny refuses. Only the user should edit this file.",
+  "operations": {
+    "finder_selection": "ask",
+    "finder_reveal": "ask",
+    "finder_new_folder": "ask",
+    "browser_current_tab": "ask",
+    "browser_open_url": "ask",
+    "open_app": "ask",
+    "ax_inspect": "ask",
+    "ax_press": "ask",
+    "effectcraft_read": "allow",
+    "effectcraft_edit": "allow",
+    "blender_render_frame": "ask"
+  },
+  "apps": {
+    "com.apple.finder": "Finder",
+    "com.apple.Safari": "Safari",
+    "com.google.Chrome": "Google Chrome",
+    "ai.storyteller.effectcraft": "EffectCraft",
+    "org.blenderfoundation.blender": "Blender",
+    "com.adobe.Photoshop": "Adobe Photoshop",
+    "com.adobe.illustrator": "Adobe Illustrator",
+    "com.adobe.AfterEffects.application": "Adobe After Effects"
+  }
+}

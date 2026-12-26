@@ -1,0 +1,21 @@
+{
+  "name": "twoseal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node src/main.js",
+    "build:helper": "mkdir -p bin && swiftc -O native/twoseal-mac.swift -o bin/twoseal-mac",
+    "check:mac": "node test/mac.live.js guards & a=$!; node test/mac.live.js effectcraft & b=$!; node test/mac.live.js blender & c=$!; r=0; for p in $a $b $c; do wait $p || r=1; done; exit $r",
+    "package": "bash scripts/build.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "description": "Claude and ChatGPT work as equals on one task, on your own Mac."
+}

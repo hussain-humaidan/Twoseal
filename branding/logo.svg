@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#101D35"/>
+  <!-- Equal mirrored halves meet in a pair of opposing, broad dovetail locks. -->
+  <path fill="#D97757" d="M512 130 L130 350 L130 674 L512 894 L512 724 L440 682 L440 600 L512 558 L512 466 L584 424 L584 342 L512 300 Z"/>
+  <path fill="#10A37F" d="M512 130 L894 350 L894 674 L512 894 L512 724 L440 682 L440 600 L512 558 L512 466 L584 424 L584 342 L512 300 Z"/>
+</svg>

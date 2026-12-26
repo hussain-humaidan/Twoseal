@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twoseal</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f8;--panel:#fff;--ink:#1c2126;--dim:#626c76;--line:#dce0e4;--claude:#b3532c;--chatgpt:#10795c;--warn:#8f5b00}
+@media(prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1d2125;--ink:#e8ebee;--dim:#9aa4ae;--line:#32383e;--claude:#ee9470;--chatgpt:#56c9a4;--warn:#e5b45b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:24px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0}
+.turn{display:flex;gap:10px;align-items:center}.turn a{color:inherit}main{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:80vh}
+nav{border-right:1px solid var(--line);padding:16px}nav button{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:6px;padding:8px 10px;cursor:pointer;overflow-wrap:anywhere}
+nav button:hover,nav button[aria-current=true]{background:var(--panel)}nav button[aria-current=true]{outline:1px solid var(--line)}small,.dim{color:var(--dim);font-size:13px}
+#task{padding:20px 28px;max-width:1080px}h2{font-size:22px;margin:0 0 4px}h3{font-size:15px;margin:28px 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 10px}.body{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+.claude{color:var(--claude);font-weight:600}.chatgpt{color:var(--chatgpt);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}table{border-collapse:collapse;width:100%}td{padding:4px 10px 4px 0;vertical-align:top;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:760px){main{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line)}.two{grid-template-columns:1fr}#task{padding:16px}}
+</style></head><body><header><h1>Twoseal</h1><div class="turn" id="hclaude"></div><div class="turn" id="hchatgpt"></div><small id="conn"></small></header>
+<main><nav id="nav"></nav><section id="task"></section></main>
+<script>
+const NAME={claude:'Claude',chatgpt:'ChatGPT',twoseal:'Twoseal',human:'You'};let current=location.hash.slice(1),last='';
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k.filter(x=>x!=null));return e};
+const who=a=>el('span',a,NAME[a]??a);const time=s=>new Date(s).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const words=s=>String(s).replaceAll('_',' ');const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error((await r.json()).error);return r.json()};
+function drawTask(d){const q=d.deliberation,out=[];
+ out.push(el('h2','',d.task.title),el('div','dim',`${d.project.name}, ${words(d.task.status)}, created by ${NAME[d.task.created_by]}`),el('div','body',d.task.description));
+ out.push(el('h3','','Decision'));
+ if(!q.decisions.length)out.push(el('div','dim','No decision recorded yet.'));
+ for(const x of q.decisions){const c=el('div','card',el('strong','',x.status==='final'?`Final: ${words(x.outcome)}`:words(x.status)),el('div','body',x.decision),el('div','body dim',x.rationale));
+  for(const s of x.signatures)c.append(el('div','',who(s.agent),` ${s.verdict}ed`,s.reservations?`: ${s.reservations}`:''));out.push(c)}
+ out.push(el('h3','',`Deliberation: ${words(q.phase)}${q.phase==='not_started'?'':`, round ${q.round}`}`));
+ if(q.waiting_on.length&&q.phase!=='not_started')out.push(el('p','','Waiting on ',...q.waiting_on.flatMap((a,i)=>[i?' and ':'',who(a)])));
+ const groups=new Map;for(const s of q.submissions){const k=`${s.kind} ${s.round}`;groups.set(k,[...(groups.get(k)??[]),s])}
+ for(const [k,ss] of groups){out.push(el('div','dim',k[0].toUpperCase()+k.slice(1)));const g=el('div','two');
+  for(const a of ['claude','chatgpt']){const s=ss.find(x=>x.agent===a);g.append(s?el('div','card',who(a),el('small','',`  ${time(s.created_at)}`),s.recommendation?el('div','body',el('strong','',s.recommendation)):null,el('div','body',s.content)):el('div','card dim',`${NAME[a]} has not submitted this yet`))}out.push(g)}
+ out.push(el('h3','',`Disagreements: ${q.issues.length} recorded, ${q.open_disagreements} open`));
+ for(const i of q.issues){const c=el('div','card',el('span',i.status==='open'?'warn':'dim',words(i.status)),' ',el('strong','',i.topic));for(const h of i.history)c.append(el('div','body',who(h.agent),` (${h.stance}): ${h.comment}`));out.push(c)}
+ out.push(el('h3','',`Messages: ${d.messages.length}`));
+ for(const m of d.messages)out.push(el('div','card',who(m.sender),' to ',who(m.recipient),el('small','',`  ${words(m.type)}, ${m.status}, ${time(m.created_at)}`),el('div','body',m.content)));
+ out.push(el('h3','','Shared folder'),el('div','dim',d.files.error??d.files.folder));if(!d.files.files.length&&!d.files.error)out.push(el('div','dim','It is empty. Put a file there and both can open it.'));
+ for(const f of d.files.files)out.push(el('div','',`${f.name} `,el('small','',`${f.bytes.toLocaleString()} bytes, ${time(f.modified)}`)));
+ const t=el('table');for(const e of d.events)t.append(el('tr','',el('td','',time(e.at)),el('td','',who(e.actor)),el('td','',words(e.action)),el('td','',e.summary),el('td','dim',e.client_name?`${e.client_name} ${e.client_version??''}`:'')));
+ out.push(el('h3','','Activity log, with the app that made each change'),t);document.getElementById('task').replaceChildren(...out)}
+async function refresh(){try{const o=await get('/api/overview');if(!o.tasks.some(t=>t.id===current))current=o.tasks[0]?.id??'';
+ for(const a of ['claude','chatgpt']){const h=o.handoffs[a],n=h.unread.filter(m=>!['decision','status'].includes(m.type)).length,busy=n||h.turns.length;const link=el('a','',`Open ${NAME[a]}`);link.href=o.links[a];
+  document.getElementById('h'+a).replaceChildren(who(a),el('span',busy?'warn':'dim',busy?`needs to act (${n} message${n===1?'':'s'}, ${h.turns.length} turn${h.turns.length===1?'':'s'})`:'nothing waiting'),...(busy?[link]:[]))}
+ document.getElementById('nav').replaceChildren(...(o.tasks.length?o.tasks.map(t=>{const b=el('button','',t.title,el('br'),el('small','',`${t.project_name}, ${words(t.status)}`));b.setAttribute('aria-current',t.id===current);b.onclick=()=>{current=location.hash=t.id;last='';refresh()};return b}):[el('span','dim','No tasks yet. Ask Claude or ChatGPT to create one in Twoseal.')]));
+ if(current){const d=await get('/api/task?id='+encodeURIComponent(current)),s=JSON.stringify(d);if(s!==last){last=s;drawTask(d)}}
+ document.getElementById('conn').textContent=''}catch(e){document.getElementById('conn').textContent='Dashboard disconnected: '+e.message}}
+refresh();setInterval(refresh,2000);
+</script></body></html>

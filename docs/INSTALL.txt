@@ -1,0 +1,16 @@
+INSTALL TWOSEAL
+
+1. Drag Twoseal into the Applications folder.
+2. Open Twoseal from Applications.
+
+If macOS says it could not verify Twoseal, that is because this version is not notarized by Apple.
+To open it anyway:
+  a. Click Done in the warning.
+  b. Open System Settings, then Privacy & Security.
+  c. Scroll down to the message about Twoseal and click Open Anyway.
+You only do this once per version. Do it only if you downloaded Twoseal from its official release page.
+
+3. Twoseal opens in the menu bar and shows "What's needed". Work through that list:
+   connect Claude and ChatGPT, then quit and reopen both apps.
+
+You need Claude Desktop and ChatGPT Desktop, each signed in to your own account.
